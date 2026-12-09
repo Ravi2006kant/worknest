@@ -1,6 +1,7 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-
 import '../../component/appbar_common.dart';
 import '../../component/btn.dart';
 import '../../component/client_listile.dart';
@@ -23,14 +24,14 @@ class _ClientsScreenState extends State<ClientsScreen> {
 
   final notes = TextEditingController();
 
-  // List<String> data = [];
+
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
     appBar: AppbarCommon(txt: "Client", ontap: () {
       showModalBottomSheet(
-// backgroundColor: Colors.grey.shade900,
+
         context: context,
         builder: (builder) {
           return Column(
@@ -50,7 +51,23 @@ class _ClientsScreenState extends State<ClientsScreen> {
               Btn(
                 txt: "Save Client",
                 onPress: () {
-                  setState(() {});
+                  setState(() async{
+          final user = FirebaseAuth.instance.currentUser;
+
+          if (user != null) {
+          await FirebaseFirestore.instance
+              .collection('users')
+              .doc(user.uid)
+              .set({
+          'name': name,
+          'email': user.email,
+
+          });
+          }
+
+
+          });
+
                   Navigator.pop(context);
                 },
               ),
