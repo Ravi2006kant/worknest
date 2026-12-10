@@ -1,25 +1,40 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-
-
+import 'package:provider/provider.dart';
+import 'package:worknest/providers/clientcount.dart';
 import '../../component/dashboard_card.dart';
 import '../../component/quickaction_card.dart';
 import '../add_document.dart';
 
-class Dashboard extends StatelessWidget {
+class Dashboard extends StatefulWidget {
   Dashboard({super.key});
+
+  @override
+  State<Dashboard> createState() => _DashboardState();
+}
+
+class _DashboardState extends State<Dashboard> {
   List<IconData> ico = [
     Icons.people_rounded,
     Icons.folder_rounded,
     Icons.receipt_long_rounded,
     Icons.insert_link_rounded,
   ];
+
   List<String> name = ["Add", "New", "Create", "Add"];
+
   List<String> down = ["Client", "Project", "Invoice", "Document"];
+
 int valu = 0 ;
+
   @override
   Widget build(BuildContext context) {
+    @override
+    void initState() {
+      super.initState();
 
+      context.read<Clientcount>().getClientCount();
+    }
     return Scaffold(
       appBar: AppBar(
         title: Text("Work Nest",style: TextStyle(fontWeight: .bold),),
@@ -46,7 +61,7 @@ int valu = 0 ;
                     child: DashboardCard(title: 'Projects', value: '3'),
                   ),
                   const SizedBox(width: 10),
-                  Expanded(child: DashboardCard(title: 'Clients')),
+                  Expanded(child: DashboardCard(title: 'Clients',value: context.watch<Clientcount>().totalClient.toString(),)),
 
                   const SizedBox(width: 10),
                   Expanded(

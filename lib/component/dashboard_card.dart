@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 
 class DashboardCard extends StatelessWidget {
   final String title;
-  final String? value; //acutal 4
+  final String? value;
 
   const DashboardCard({super.key, required this.title, this.value});
 

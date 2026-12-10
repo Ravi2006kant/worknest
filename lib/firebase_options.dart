@@ -17,7 +17,10 @@ import 'package:flutter/foundation.dart'
 class DefaultFirebaseOptions {
   static FirebaseOptions get currentPlatform {
     if (kIsWeb) {
-      return web;
+      throw UnsupportedError(
+        'DefaultFirebaseOptions have not been configured for web - '
+        'you can reconfigure this by running the FlutterFire CLI again.',
+      );
     }
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
@@ -25,7 +28,10 @@ class DefaultFirebaseOptions {
       case TargetPlatform.iOS:
         return ios;
       case TargetPlatform.macOS:
-        return macos;
+        throw UnsupportedError(
+          'DefaultFirebaseOptions have not been configured for macos - '
+          'you can reconfigure this by running the FlutterFire CLI again.',
+        );
       case TargetPlatform.windows:
         throw UnsupportedError(
           'DefaultFirebaseOptions have not been configured for windows - '
@@ -43,16 +49,6 @@ class DefaultFirebaseOptions {
     }
   }
 
-  static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyAP-YSrNeIluSQPUbQdsh4y73fH6lkBVdk',
-    appId: '1:808928397405:web:3bc73d36ad3385664a25b4',
-    messagingSenderId: '808928397405',
-    projectId: 'freelancer-workspace',
-    authDomain: 'freelancer-workspace.firebaseapp.com',
-    storageBucket: 'freelancer-workspace.firebasestorage.app',
-    measurementId: 'G-THFLBFNVBE',
-  );
-
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyD1Ne_uKm4V__uNO3AbOAfYvveLq_0b4HI',
     appId: '1:1048129174868:android:26a64d595f683d0bfedcc1',
@@ -67,13 +63,5 @@ class DefaultFirebaseOptions {
     projectId: 'work-nest-e6f07',
     storageBucket: 'work-nest-e6f07.firebasestorage.app',
     iosBundleId: 'com.example.worknest',
-  );
-  static const FirebaseOptions macos = FirebaseOptions(
-    apiKey: 'AIzaSyAqhSjLgND73AP3cNieVGRzTDv82IHTuy4',
-    appId: '1:808928397405:ios:857c33269c3751554a25b4',
-    messagingSenderId: '808928397405',
-    projectId: 'freelancer-workspace',
-    storageBucket: 'freelancer-workspace.firebasestorage.app',
-    iosBundleId: 'com.example.freelancerworkspace.freelancerWorkspace',
   );
 }

@@ -1,15 +1,18 @@
+
 import 'package:flutter/material.dart';
 
 class ClientTextfield extends StatelessWidget {
-  ClientTextfield({
+  const ClientTextfield({
     super.key,
     required this.txt,
     required this.ic,
     required this.cont,
   });
-  String txt;
-  int ic;
-  final cont;
+
+  final String txt;
+  final int ic;
+  final TextEditingController cont;
+
   IconData ico(int ic) {
     switch (ic) {
       case 1:
@@ -28,15 +31,15 @@ class ClientTextfield extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 5),
+      padding: const EdgeInsets.symmetric(
+        horizontal: 15,
+        vertical: 5,
+      ),
       child: TextFormField(
         controller: cont,
-
         decoration: InputDecoration(
           hint: Text(txt),
           prefixIcon: Icon(ico(ic)),
-
-
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(15),
           ),
