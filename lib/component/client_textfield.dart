@@ -7,11 +7,13 @@ class ClientTextfield extends StatelessWidget {
     required this.txt,
     required this.ic,
     required this.cont,
+    this.sufico,
   });
 
   final String txt;
   final int ic;
   final TextEditingController cont;
+  final  sufico;
 
   IconData ico(int ic) {
     switch (ic) {
@@ -40,6 +42,7 @@ class ClientTextfield extends StatelessWidget {
         decoration: InputDecoration(
           hint: Text(txt),
           prefixIcon: Icon(ico(ic)),
+          suffixIcon: sufico ?? null,
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(15),
           ),

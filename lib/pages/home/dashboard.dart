@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -26,15 +27,20 @@ class _DashboardState extends State<Dashboard> {
   List<String> down = ["Client", "Project", "Invoice", "Document"];
 
 int valu = 0 ;
+String? display;
 
+void loadnmae()async{
+ display = await FirebaseAuth.instance.currentUser?.displayName;
+}
   @override
   Widget build(BuildContext context) {
     @override
     void initState() {
       super.initState();
-
+loadnmae();
       context.read<Clientcount>().getClientCount();
     }
+
     return Scaffold(
       appBar: AppBar(
         title: Text("Work Nest",style: TextStyle(fontWeight: .bold),),
@@ -44,7 +50,7 @@ int valu = 0 ;
         padding: const EdgeInsets.all(10),
         child: Column(
           children: [
-            Text("Hello John"),
+            Text(display ?? "johny"),
             Text("Lets get started"),
             Container(
               margin: EdgeInsetsGeometry.symmetric(horizontal: 6, vertical: 5),

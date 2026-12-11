@@ -28,6 +28,7 @@ dependencies:
   firebase_messaging: ^17.1.0
   popup_menu: ^2.1.0
   popover: ^0.5.1
+  bottom_picker: ^5.0.0
 
 dev_dependencies:
   flutter_test:
