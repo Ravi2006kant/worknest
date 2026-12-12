@@ -54,7 +54,10 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
                   Btn(
                     txt: "Save Client",
                     onPress: () {
-                      setState(() {});
+                     name.clear();
+                     email.clear();
+                     notes.clear();
+                     phone.clear();
                       Navigator.pop(context);
                     },
                   ),
@@ -92,8 +95,10 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
       body: Column(
 
         children: [
-InvoiceCard(),
-InvoiceCard(),
+
+InvoiceCard(txt: '#inv 001', status: 'cancelled',),
+InvoiceCard(txt: '#inv 001', status: 'inProgress',),
+InvoiceCard(txt: '#inv 002', status: 'pending',),
 
           // SegmentedButton(segments: [
           //

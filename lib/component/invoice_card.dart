@@ -1,15 +1,40 @@
 import 'package:flutter/material.dart';
 
 class InvoiceCard extends StatelessWidget {
-  const InvoiceCard({super.key});
+  const InvoiceCard({super.key,required this.txt,required this.status});
+final String txt;
+final String status;
+
+
 
   @override
   Widget build(BuildContext context) {
+    Color getStatusColor(String status) {
+      switch (status) {
+        case "notStarted":
+          return Colors.blueGrey;
+
+        case "inProgress":
+          return Colors.blue;
+
+        case "onHold":
+          return Colors.orange;
+
+        case "completed":
+          return Colors.green;
+
+        case "cancelled":
+          return Colors.red;
+
+        default:
+          return Colors.grey;
+      }
+    }
     return Padding(
       padding: EdgeInsetsGeometry.symmetric(horizontal: 0,),
       child: Card(
 
-        elevation: 2,
+        elevation: 1,
         child: Container(
           padding: EdgeInsetsGeometry.symmetric(horizontal: 15,vertical: 5),
           child: Column(
@@ -18,21 +43,21 @@ class InvoiceCard extends StatelessWidget {
               Row(
                 mainAxisAlignment: .spaceBetween,
                 children: [
-                  Text("#INV-001"),
+                  Text(txt,style: TextStyle(fontWeight: .bold,fontSize: 16),),
                   Container(
                     padding: EdgeInsetsGeometry.symmetric(
                       horizontal: 10,
                       vertical: 1,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.green.withAlpha(130),
+                      color: getStatusColor(status).withAlpha(130),
 
                       borderRadius: BorderRadius.circular(25),
                     ),
                     child: Text(
-                      "Paid",
+                     status,
                       style: TextStyle(
-                        color: Colors.green.shade600,
+                        color: getStatusColor(status),
                         fontWeight: .bold,
                       ),
                     ),
@@ -48,6 +73,7 @@ class InvoiceCard extends StatelessWidget {
               ),
 
               Text("Nov 15 ,2026", style: TextStyle(color: Colors.grey.shade700)),
+
             ],
           ),
         ),

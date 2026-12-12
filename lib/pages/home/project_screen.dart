@@ -1,9 +1,9 @@
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:worknest/component/client_listile.dart';
+import 'package:worknest/component/invoice_card.dart';
 
 import '../../component/appbar_common.dart';
 import '../../component/btn.dart';
@@ -17,13 +17,7 @@ class ProjectScreen extends StatefulWidget {
   State<ProjectScreen> createState() => _ProjectScreenState();
 }
 
-enum ProjectStatus {
-  notStarted,
-  inProgress,
-  onHold,
-  completed,
-  cancelled,
-}
+enum ProjectStatus { notStarted, inProgress, onHold, completed, cancelled }
 
 class _ProjectScreenState extends State<ProjectScreen> {
   ProjectStatus selectedStatus = ProjectStatus.notStarted;
@@ -33,9 +27,7 @@ class _ProjectScreenState extends State<ProjectScreen> {
   final client_name = TextEditingController();
   final startDateController = TextEditingController();
   final endDateController = TextEditingController();
-  final statusController = TextEditingController(
-    text: 'Not Started',
-  );
+  final statusController = TextEditingController(text: 'Not Started');
 
   DateTime? startDate;
   DateTime? endDate;
@@ -76,10 +68,7 @@ class _ProjectScreenState extends State<ProjectScreen> {
                 padding: EdgeInsets.all(16),
                 child: Text(
                   'Select Project Status',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                 ),
               ),
 
@@ -87,16 +76,12 @@ class _ProjectScreenState extends State<ProjectScreen> {
                 return ListTile(
                   title: Text(getStatusLabel(status)),
                   trailing: selectedStatus == status
-                      ? const Icon(
-                    Icons.check,
-                    color: Colors.blue,
-                  )
+                      ? const Icon(Icons.check, color: Colors.blue)
                       : null,
                   onTap: () {
                     modalSetState(() {
                       selectedStatus = status;
-                      statusController.text =
-                          getStatusLabel(status);
+                      statusController.text = getStatusLabel(status);
                     });
 
                     Navigator.pop(context);
@@ -111,10 +96,7 @@ class _ProjectScreenState extends State<ProjectScreen> {
   }
 
   // Date Picker
-  void showBottomDatePicker(
-      StateSetter modalSetState,
-      bool isStartDate,
-      ) {
+  void showBottomDatePicker(StateSetter modalSetState, bool isStartDate) {
     DateTime tempDate = isStartDate
         ? (startDate ?? DateTime.now())
         : (endDate ?? DateTime.now());
@@ -127,8 +109,7 @@ class _ProjectScreenState extends State<ProjectScreen> {
           child: Column(
             children: [
               Row(
-                mainAxisAlignment:
-                MainAxisAlignment.spaceBetween,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   TextButton(
                     onPressed: () {
@@ -142,12 +123,10 @@ class _ProjectScreenState extends State<ProjectScreen> {
                       modalSetState(() {
                         if (isStartDate) {
                           startDate = tempDate;
-                          startDateController.text =
-                              formatDate(tempDate);
+                          startDateController.text = formatDate(tempDate);
                         } else {
                           endDate = tempDate;
-                          endDateController.text =
-                              formatDate(tempDate);
+                          endDateController.text = formatDate(tempDate);
                         }
                       });
 
@@ -174,7 +153,6 @@ class _ProjectScreenState extends State<ProjectScreen> {
     );
   }
 
-
   Future<void> sendFirebase() async {
     final user = FirebaseAuth.instance.currentUser!.uid;
 
@@ -183,14 +161,13 @@ class _ProjectScreenState extends State<ProjectScreen> {
         .doc(user)
         .collection('projects')
         .add({
-      "title": title.text.trim(),
-      "client_name": client_name.text.trim(),
-      "start_date": startDate,
-      "end_date": endDate,
-      "status": selectedStatus.name,
-    });
+          "title": title.text.trim(),
+          "client_name": client_name.text.trim(),
+          "start_date": startDate,
+          "end_date": endDate,
+          "status": selectedStatus.name,
+        });
   }
-
 
   @override
   void dispose() {
@@ -201,6 +178,14 @@ class _ProjectScreenState extends State<ProjectScreen> {
     statusController.dispose();
 
     super.dispose();
+  }
+
+  clear(){
+    title.clear();
+    client_name.clear();
+    startDateController.clear();
+    endDateController.clear();
+    statusController.clear();
   }
 
   @override
@@ -218,9 +203,7 @@ class _ProjectScreenState extends State<ProjectScreen> {
                   return SafeArea(
                     child: SingleChildScrollView(
                       padding: EdgeInsets.only(
-                        bottom: MediaQuery.of(context)
-                            .viewInsets
-                            .bottom,
+                        bottom: MediaQuery.of(context).viewInsets.bottom,
                       ),
                       child: Padding(
                         padding: const EdgeInsets.all(16),
@@ -261,14 +244,9 @@ class _ProjectScreenState extends State<ProjectScreen> {
                               cont: startDateController,
                               sufico: IconButton(
                                 onPressed: () {
-                                  showBottomDatePicker(
-                                    modalSetState,
-                                    true,
-                                  );
+                                  showBottomDatePicker(modalSetState, true);
                                 },
-                                icon: const Icon(
-                                  Icons.calendar_month,
-                                ),
+                                icon: const Icon(Icons.calendar_month),
                               ),
                             ),
 
@@ -278,14 +256,9 @@ class _ProjectScreenState extends State<ProjectScreen> {
                               cont: endDateController,
                               sufico: IconButton(
                                 onPressed: () {
-                                  showBottomDatePicker(
-                                    modalSetState,
-                                    false,
-                                  );
+                                  showBottomDatePicker(modalSetState, false);
                                 },
-                                icon: const Icon(
-                                  Icons.calendar_month,
-                                ),
+                                icon: const Icon(Icons.calendar_month),
                               ),
                             ),
 
@@ -295,9 +268,7 @@ class _ProjectScreenState extends State<ProjectScreen> {
                               cont: statusController,
                               sufico: IconButton(
                                 onPressed: () {
-                                  showStatusPicker(
-                                    modalSetState,
-                                  );
+                                  showStatusPicker(modalSetState);
                                 },
                                 icon: const Icon(
                                   Icons.arrow_drop_down_circle_outlined,
@@ -311,7 +282,8 @@ class _ProjectScreenState extends State<ProjectScreen> {
                               txt: "Save Project",
                               onPress: () {
                                 // Project saving logic will go here.
-sendFirebase();
+                                sendFirebase();
+                                clear();
                                 Navigator.pop(context);
                               },
                             ),
@@ -340,19 +312,34 @@ sendFirebase();
           );
         },
       ),
-body: StreamBuilder(stream: FirebaseFirestore.instance
-    .collection('users')
-    .doc(FirebaseAuth.instance.currentUser!.uid)
-    .collection('projects')
-    .snapshots(), builder: (context,snapshot){
-  if (snapshot.connectionState == ConnectionState.waiting) {
-    return Loading();
-  }
-  // final cliedId = index.data!.docs;
-  return ClientListile(txt: Text("Text(cliedId[].data().['title'])"), onpre: (){
+      body: StreamBuilder(
+        stream: FirebaseFirestore.instance
+            .collection('users')
+            .doc(FirebaseAuth.instance.currentUser!.uid)
+            .collection('projects')
+            .snapshots(),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return Loading();
+          }
+          print(snapshot);
+          final clients = snapshot.data!.docs;
 
-  });
-    }),
+          // final cliedId = index.data!.docs;
+          return ListView.builder(
+            itemCount: clients.length,
+
+            itemBuilder: (BuildContext context, int index) {
+              final client = clients[index].data();
+
+              return InvoiceCard(
+                txt: client['title'],
+                status: client["status"],
+              );
+            },
+          );
+        },
+      ),
 
       // body: SafeArea(
       //   child: Column(
