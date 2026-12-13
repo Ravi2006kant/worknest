@@ -5,6 +5,7 @@ ThemeData lightMode = ThemeData(
     brightness: Brightness.light,
 
     primary: Color(0xFF2563EB),
+onSurface: Colors.black
 
     //       White:              #FFFFFF
     //       App Background:     #F8FAFC
@@ -18,5 +19,6 @@ ThemeData darkMode = ThemeData(
   colorScheme: ColorScheme.dark(
     brightness: Brightness.dark,
     primary: Color(0xFF2563EB),
+      onSurface: Colors.white
   ),
 );

@@ -44,10 +44,12 @@ class ClientTextfield extends StatelessWidget {
           prefixIcon: Icon(ico(ic)),
           suffixIcon: sufico ?? null,
           enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(15),
+            borderSide: BorderSide(color: Colors.grey),
+            borderRadius: BorderRadius.circular(30),
           ),
           focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(15),
+            borderSide: BorderSide(color: Colors.blue,width: 2 ),
+            borderRadius: BorderRadius.circular(30),
           ),
         ),
       ),

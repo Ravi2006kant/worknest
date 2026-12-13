@@ -25,6 +25,7 @@ class _HomeState extends State<Home> {
       body: screen[_selectedScreen],
 
       bottomNavigationBar: BottomNavigationBar(
+        selectedLabelStyle: TextStyle(fontWeight: .bold),
         currentIndex: _selectedScreen,
         unselectedItemColor: Colors.grey ,
        backgroundColor: Colors.green,
@@ -40,6 +41,7 @@ class _HomeState extends State<Home> {
 
             icon: Icon(Icons.dashboard),
             label: "Dashboard",
+
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.attach_file_sharp),

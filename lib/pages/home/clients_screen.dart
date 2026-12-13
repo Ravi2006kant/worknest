@@ -68,11 +68,8 @@ class _ClientsScreenState extends State<ClientsScreen> {
   }
 
   final name = TextEditingController();
-
   final email = TextEditingController();
-
   final phone = TextEditingController();
-
   final notes = TextEditingController();
 
   @override
@@ -94,42 +91,63 @@ class _ClientsScreenState extends State<ClientsScreen> {
           showModalBottomSheet(
             context: context,
             builder: (builder) {
-              return Column(
-                children: [
-                  Text(
-                    "Add Client",
-                    style: TextStyle(fontSize: 25, fontWeight: .bold),
+              return Container(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadiusGeometry.only(
+                    topLeft: .circular(25),
+                    topRight: .circular(25),
                   ),
-                  ClientTextfield(txt: "Client Name", ic: 1, cont: name),
-                  ClientTextfield(txt: "Email Address", ic: 2, cont: email),
-
-                  ClientTextfield(
-                    txt: "Phone Number (optional)",
-                    ic: 2,
-                    cont: phone,
-                  ),
-                  ClientTextfield(txt: "Notes (optional)", ic: 2, cont: notes),
-
-                  Btn(
-                    txt: 'Save',
-                    onPress: () async {
-                      await save();
-                      clear();
-                      if (mounted) {
-                        Navigator.pop(context);
-                      }
-                    },
-                  ),
-                  TextButton(
-                    onPressed: () {
-                      Navigator.pop(context);
-                    },
-                    child: Text(
-                      "Cancel",
-                      style: TextStyle(fontWeight: .bold, fontSize: 17),
+                ),
+                child: Column(
+                  children: [
+                    SizedBox(height: 10),
+                    Text(
+                      "Add Client",
+                      style: TextStyle(fontSize: 25, fontWeight: .bold),
                     ),
-                  ),
-                ],
+                    SizedBox(height: 10),
+                    ClientTextfield(txt: "Client Name", ic: 1, cont: name),
+                    ClientTextfield(txt: "Email Address", ic: 2, cont: email),
+
+                    ClientTextfield(
+                      txt: "Phone Number (optional)",
+                      ic: 3,
+                      cont: phone,
+                    ),
+                    ClientTextfield(
+                      txt: "Notes (optional)",
+                      ic: 4,
+                      cont: notes,
+                    ),
+                    SizedBox(height: 15),
+                    Btn(
+                      txt: 'Save',
+                      onPress: () async {
+                        if (name == "" && email == "") {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text("Please Fill the fields")),
+                          );
+                          return;
+                        }
+                        await save();
+                        clear();
+                        if (mounted) {
+                          Navigator.pop(context);
+                        }
+                      },
+                    ),
+                    TextButton(
+                      onPressed: () {
+                        clear();
+                        Navigator.pop(context);
+                      },
+                      child: Text(
+                        "Cancel",
+                        style: TextStyle(fontWeight: .bold, fontSize: 17),
+                      ),
+                    ),
+                  ],
+                ),
               );
             },
           );
@@ -166,7 +184,7 @@ class _ClientsScreenState extends State<ClientsScreen> {
               final clientId = clients[index].id;
 
               return ClientListile(
-                txt: Text(client['name'],style: TextStyle(fontWeight: .bold),),
+                txt: Text(client['name'], style: TextStyle(fontWeight: .bold)),
                 email: client['email'],
                 onpre: () async {
                   final uid = FirebaseAuth.instance.currentUser!.uid;
@@ -177,91 +195,15 @@ class _ClientsScreenState extends State<ClientsScreen> {
                       .collection('clients')
                       .doc(clientId)
                       .delete();
+
+                  Navigator.pop(context);
+
                 },
               );
             },
           );
         },
       ),
-      // Column(
-      //       //   children: [
-      //       //     Expanded(
-      //       //       child: ClientListile(
-      //       //         txt: "Client",
-      //       //         email: "Helo@",
-      //       //
-      //       //       ),
-      //       //     ),
-      //       //
-      //       //     // ClientSearch(),
-      //       //     //
-      //       //     // Center(child: Text(data[0])),
-      //       //   ],
-      //       // ),dy:
-      // floatingActionButton: FloatingActionButton(
-      //   backgroundColor: Colors.blue,
-      //   elevation: 0,
-      //   shape: RoundedRectangleBorder(
-      //     borderRadius: BorderRadiusGeometry.circular(50),
-      //   ),
-      //   onPressed: () {
-      //     showModalBottomSheet(
-      //
-      //       context: context,
-      //       builder: (builder) {
-      //         return Column(
-      //           children: [
-      //             Text(
-      //               "Add Client",
-      //               style: TextStyle(fontSize: 25, fontWeight: .bold),
-      //             ),
-      //             ClientTextfield(txt: "Client Name", ic: 1, cont: name),
-      //             ClientTextfield(txt: "Email Address", ic: 2, cont: phone),
-      //             ClientTextfield(
-      //               txt: "Phone Number (optional)",
-      //               ic: 2,
-      //               cont: email,
-      //             ),
-      //             ClientTextfield(txt: "Notes (optional)", ic: 2, cont: notes),
-      //             Btn(
-      //               txt: "Save Client",
-      //               onPress: () {
-      //                 setState(() {});
-      //                 Navigator.pop(context);
-      //               },
-      //             ),
-      //             TextButton(
-      //               onPressed: () {
-      //                 Navigator.pop(context);
-      //               },
-      //               child: Text(
-      //                 "Cancel",
-      //                 style: TextStyle(
-      //                   color: Colors.black,
-      //                   fontWeight: .bold,
-      //                   fontSize: 17,
-      //                 ),
-      //               ),
-      //             ),
-      //             // ElevatedButton(
-      //             //   style: ButtonStyle(
-      //             //     backgroundColor: WidgetStatePropertyAll(
-      //             //       Theme.of(context).colorScheme.primary,
-      //             //     ),
-      //             //   ),
-      //             //   onPressed: () {
-      //             //     setState(() {});
-      //             //     Navigator.pop(context);
-      //             //   },
-      //             //   child: Text("Save Client"),
-      //             // ),
-      //           ],
-      //         );
-      //       },
-      //     );
-      //   },
-      //   child: Icon(Icons.add, color: Colors.white),
-      // ),
     );
   }
 }
