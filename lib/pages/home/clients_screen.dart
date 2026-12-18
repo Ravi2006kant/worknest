@@ -123,15 +123,15 @@ class _ClientsScreenState extends State<ClientsScreen> {
                     Btn(
                       txt: 'Save',
                       onPress: () async {
-                        if (name == "" && email == "") {
+                        if (name.text.trim().isEmpty || email.text.trim().isEmpty){
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(content: Text("Please Fill the fields")),
                           );
                           return;
                         }
                         await save();
-                        clear();
-                        if (mounted) {
+                       clear();
+                      if (mounted) {
                           Navigator.pop(context);
                         }
                       },
@@ -177,6 +177,37 @@ class _ClientsScreenState extends State<ClientsScreen> {
             context.read<Clientcount>().setClient(clients.length);
           });
 
+
+          if (clients.isEmpty) {
+            return Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.people_outline,
+                    size: 65,
+                    color: Colors.grey,
+                  ),
+                  SizedBox(height: 12),
+                  Text(
+                    "No Clients Yet",
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  SizedBox(height: 5),
+                  Text(
+                    "Add your first client to get started.",
+                    style: TextStyle(
+                      color: Colors.grey,
+                      fontSize: 14,
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }
           return ListView.builder(
             itemCount: clients.length,
             itemBuilder: (context, index) {

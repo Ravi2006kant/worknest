@@ -20,6 +20,60 @@ class ProjectScreen extends StatefulWidget {
 enum ProjectStatus { notStarted, inProgress, onHold, completed, cancelled }
 
 class _ProjectScreenState extends State<ProjectScreen> {
+  Future<void> showClientPicker(StateSetter modalSetState) async {
+    final uid = FirebaseAuth.instance.currentUser!.uid;
+
+    final snapshot = await FirebaseFirestore.instance
+        .collection('users')
+        .doc(uid)
+        .collection('clients')
+        .get();
+
+    if (!mounted) return;
+
+    if (snapshot.docs.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('No clients found. Add a client first.')),
+      );
+      return;
+    }
+
+    showModalBottomSheet(
+      context: context,
+      builder: (context) {
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Padding(
+                padding: EdgeInsets.all(16),
+                child: Text(
+                  'Select Client',
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                ),
+              ),
+
+              ...snapshot.docs.map((doc) {
+                final client = doc.data();
+
+                return ListTile(
+                  title: Text(client['name'] ?? 'Unnamed Client'),
+                  onTap: () {
+                    modalSetState(() {
+                      client_name.text = client['name'] ?? '';
+                    });
+
+                    Navigator.pop(context);
+                  },
+                );
+              }),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
   ProjectStatus selectedStatus = ProjectStatus.notStarted;
 
   // Controllers
@@ -153,6 +207,25 @@ class _ProjectScreenState extends State<ProjectScreen> {
     );
   }
 
+  String _getMonth(int month) {
+    const months = [
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
+    ];
+
+    return months[month - 1];
+  }
+
   Future<void> sendFirebase() async {
     final user = FirebaseAuth.instance.currentUser!.uid;
 
@@ -163,7 +236,7 @@ class _ProjectScreenState extends State<ProjectScreen> {
         .add({
           "title": title.text.trim(),
           "client_name": client_name.text.trim(),
-          "start_date": startDate,
+          "start_date": startDate ?? DateTime.now(),
           "end_date": endDate,
           "status": selectedStatus.name,
         });
@@ -180,7 +253,7 @@ class _ProjectScreenState extends State<ProjectScreen> {
     super.dispose();
   }
 
-  clear(){
+  clear() {
     title.clear();
     client_name.clear();
     startDateController.clear();
@@ -230,8 +303,9 @@ class _ProjectScreenState extends State<ProjectScreen> {
                               cont: client_name,
                               sufico: IconButton(
                                 onPressed: () {
-                                  // Client picker will go here
+                                  showClientPicker(modalSetState);
                                 },
+
                                 icon: const Icon(
                                   Icons.arrow_drop_down_circle_outlined,
                                 ),
@@ -324,45 +398,62 @@ class _ProjectScreenState extends State<ProjectScreen> {
           }
           print(snapshot);
           final clients = snapshot.data!.docs;
-
-          // final cliedId = index.data!.docs;
+          if (clients.isEmpty) {
+            return Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.folder_open_rounded,
+                    size: 65,
+                    color: Colors.grey,
+                  ),
+                  SizedBox(height: 12),
+                  Text(
+                    "No Projects Yet",
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  SizedBox(height: 5),
+                  Text(
+                    "Add your first project to get started.",
+                    style: TextStyle(
+                      color: Colors.grey,
+                      fontSize: 14,
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }
           return ListView.builder(
             itemCount: clients.length,
 
             itemBuilder: (BuildContext context, int index) {
               final client = clients[index].data();
 
+              // final Timestamp timestamp = client['start_date'];
+              // final DateTime date = timestamp.toDate();
+              //
+              // final String formattedDate = client['start_date'] != null
+              //     ? formatDate((client['start_date'] as Timestamp).toDate())
+              //     : 'No date';
+              final data = snapshot.data!.docs;
+
+              final date = (data[index]['end_date'] as Timestamp).toDate();
               return InvoiceCard(
+
                 txt: client['title'],
-                status: client["status"],
+                status: client['status'],
+                clientname: client['client_name'], screen: true, date:date,
+
               );
             },
           );
         },
       ),
-
-      // body: SafeArea(
-      //   child: Column(
-      //     children: [
-      //       Row(
-      //         children: [
-      //           FilledButton(
-      //             onPressed: () {},
-      //             child: const Text("All"),
-      //           ),
-      //           FilledButton(
-      //             onPressed: () {},
-      //             child: const Text("Active"),
-      //           ),
-      //           FilledButton(
-      //             onPressed: () {},
-      //             child: const Text("Completed"),
-      //           ),
-      //         ],
-      //       ),
-      //     ],
-      //   ),
-      // ),
     );
   }
 }

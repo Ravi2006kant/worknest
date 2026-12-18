@@ -22,7 +22,9 @@ class _ForgetPasswordState extends State<ForgetPassword> {
   }
 
   Widget build(BuildContext context) {
+
     return Scaffold(
+
       appBar: AppBar(title: Text('Forget Password')),
       body: Column(
         mainAxisAlignment: .start,

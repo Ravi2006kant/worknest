@@ -46,7 +46,7 @@ class _LoginScreenState extends State<LoginScreen> {
     }
 
     return Scaffold(
-      backgroundColor: Colors.white,
+
       body: Stack(
         children: [
           // Top-left circle

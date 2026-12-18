@@ -16,6 +16,7 @@ class Settings extends StatelessWidget {
         mainAxisAlignment: .spaceEvenly,
         children: [
           // ClientListile(txt: "John Wick",),
+          ListTile(leading: CircleAvatar(),title:Text(FirebaseAuth.instance.currentUser!.email.toString()) ,),
           Center(
             child: ListTile(
               leading: Text("Dark Mode",style: TextStyle(fontWeight: .bold,fontSize: 17),),
