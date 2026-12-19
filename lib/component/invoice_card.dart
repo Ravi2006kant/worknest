@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+
 class InvoiceCard extends StatelessWidget {
   const InvoiceCard({
     super.key,
@@ -8,17 +9,17 @@ class InvoiceCard extends StatelessWidget {
     required this.screen,
     this.clientname,
     this.amount,
-   this.date,
+    this.date,
   });
   final String txt;
-  final amount ;
+  final amount;
   final String status;
   final String? clientname;
   final DateTime? date;
- final bool screen;
+  final bool screen;
+  final ruppe = "₹";
   @override
   Widget build(BuildContext context) {
-
     Color getStatusColor(String status) {
       switch (status) {
         case "notStarted":
@@ -82,9 +83,16 @@ class InvoiceCard extends StatelessWidget {
                 mainAxisAlignment: .spaceBetween,
                 children: [
                   Text(clientname ?? ""),
-                 Text(screen ? "" : (amount ?? "no amount"), style: TextStyle(fontWeight: .bold)),
+                  Text(
+                    screen ? "" : "$ruppe$amount",
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 15,
+                    ),
+                  ),
                 ],
               ),
+              SizedBox(height: 5,),
 
               Text(
                 date == null

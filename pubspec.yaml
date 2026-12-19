@@ -30,6 +30,7 @@ dependencies:
   popover: ^0.5.1
   bottom_picker: ^5.0.0
   month_year_picker: ^0.5.0+1
+  flutter_slidable: ^5.2.0
 
 dev_dependencies:
   flutter_test:

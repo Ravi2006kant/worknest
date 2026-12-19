@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_slidable/flutter_slidable.dart';
 
 import '../../component/appbar_common.dart';
 import '../../component/btn.dart';
@@ -458,18 +459,12 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
                   SizedBox(height: 12),
                   Text(
                     "No Projects Yet",
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                   ),
                   SizedBox(height: 5),
                   Text(
                     "Add your first project to get started.",
-                    style: TextStyle(
-                      color: Colors.grey,
-                      fontSize: 14,
-                    ),
+                    style: TextStyle(color: Colors.grey, fontSize: 14),
                   ),
                 ],
               ),
@@ -480,42 +475,55 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
 
             itemBuilder: (BuildContext context, int index) {
               final client = invoice[index].data();
-
-              // final Timestamp timestamp = client['start_date'];
-              // final DateTime date = timestamp.toDate();
-              //
-              // final String formattedDate = client['start_date'] != null
-              //     ? formatDate((client['start_date'] as Timestamp).toDate())
-              //     : 'No date';
               final data = snapshot.data!.docs;
 
               final date = (data[index]['issue_date'] as Timestamp).toDate();
-              return InkWell(
-                onLongPress: (){
-                 final d =  FirebaseAuth.instance.currentUser!.uid;
-                 FirebaseFirestore.instance.doc("client").collection("collectionPath");
-                },
-                child: InvoiceCard(
-                amount: client['amount'] ?? 10,
-                  txt: client['project_name'],
-                  status: client['status'],
-                  clientname: client['client_name'], screen: false, date:date,
 
+              return InkWell(
+                onLongPress: () {},
+                child: Slidable(
+                  // Specify a key if the Slidable is dismissible.
+                  key: const ValueKey(0),
+
+                  // The start action pane is the one at the left or the top side.
+
+                  // The end action pane is the one at the right or the bottom side.
+                  endActionPane: ActionPane(
+                    motion: ScrollMotion(),
+                    children: [
+                      SlidableAction(
+                        onPressed: (BuildContext context) async {
+                          final snapshot = await FirebaseFirestore.instance
+                              .collection('users')
+                              .doc(uid)
+                              .collection('invoice')
+                              .get();
+                        },
+                        backgroundColor: const Color(0xFFFE4A49),
+                        foregroundColor: Colors.white,
+                        icon: Icons.delete,
+                        label: 'Delete',
+                        borderRadius: BorderRadius.circular(15),
+                      ),
+                    ],
+                  ),
+
+                  // The child of the Slidable is what the user sees when the
+                  // component is not dragged.
+                  child: InvoiceCard(
+                    amount: client['amount'] ?? 10,
+                    txt: client['project_name'],
+                    status: client['status'],
+                    clientname: client['client_name'],
+                    screen: false,
+                    date: date,
+                  ),
                 ),
               );
             },
           );
         },
       ),
-
-      // Column(
-      //   children: [
-      //
-      //     InvoiceCard(txt: '#inv 001', status: 'cancelled', screen: false,),
-      //     InvoiceCard(txt: '#inv 001', status: 'inProgress', screen: false,),
-      //     InvoiceCard(txt: '#inv 002', status: 'pending', screen: false,),
-      //   ],
-      // ),
     );
   }
 }

@@ -57,8 +57,9 @@ class _ClientsScreenState extends State<ClientsScreen> {
         .doc(user.uid)
         .collection('clients')
         .get();
-    print(data);
+
   }
+
 
   void clear() {
     name.clear();
@@ -123,15 +124,21 @@ class _ClientsScreenState extends State<ClientsScreen> {
                     Btn(
                       txt: 'Save',
                       onPress: () async {
-                        if (name.text.trim().isEmpty || email.text.trim().isEmpty){
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text("Please Fill the fields")),
+                        if (name.text.trim().isEmpty ||
+                            email.text.trim().isEmpty) {
+                          showModalBottomSheet(
+                            context: context,
+                            builder: (context) => SizedBox(
+                              height: 50,
+                              child: Text("Please Fill the fields"),
+                            ),
                           );
+
                           return;
                         }
                         await save();
-                       clear();
-                      if (mounted) {
+                        clear();
+                        if (mounted) {
                           Navigator.pop(context);
                         }
                       },
@@ -177,32 +184,21 @@ class _ClientsScreenState extends State<ClientsScreen> {
             context.read<Clientcount>().setClient(clients.length);
           });
 
-
           if (clients.isEmpty) {
             return Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(
-                    Icons.people_outline,
-                    size: 65,
-                    color: Colors.grey,
-                  ),
+                  Icon(Icons.people_outline, size: 65, color: Colors.grey),
                   SizedBox(height: 12),
                   Text(
                     "No Clients Yet",
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                   ),
                   SizedBox(height: 5),
                   Text(
                     "Add your first client to get started.",
-                    style: TextStyle(
-                      color: Colors.grey,
-                      fontSize: 14,
-                    ),
+                    style: TextStyle(color: Colors.grey, fontSize: 14),
                   ),
                 ],
               ),
@@ -213,24 +209,26 @@ class _ClientsScreenState extends State<ClientsScreen> {
             itemBuilder: (context, index) {
               final client = clients[index].data();
               final clientId = clients[index].id;
+              Future<void> delet()async{
+                final uid = FirebaseAuth.instance.currentUser!.uid;
+
+                await FirebaseFirestore.instance
+                    .collection('users')
+                    .doc(uid)
+                    .collection('clients')
+                    .doc(clientId)
+                    .delete();
+
+              }
 
               return ClientListile(
-                txt: Text(client['name'], style: TextStyle(fontWeight: .bold)),
-                email: client['email'],
-                onpre: () async {
-                  final uid = FirebaseAuth.instance.currentUser!.uid;
-
-                  await FirebaseFirestore.instance
-                      .collection('users')
-                      .doc(uid)
-                      .collection('clients')
-                      .doc(clientId)
-                      .delete();
-
-                  Navigator.pop(context);
-
-                },
+                txt: client['name'] ?? '',
+                email: client['email'] ?? '',
+                phone: client['phone'] ?? '',
+                notes: client['notes'] ?? '',
+                onpre: delet,
               );
+
             },
           );
         },
