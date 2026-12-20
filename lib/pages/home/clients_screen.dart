@@ -1,13 +1,10 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_core/firebase_core.dart';
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:worknest/component/btn.dart';
 import 'package:worknest/component/loading.dart';
 import 'package:worknest/providers/clientcount.dart';
-
 import '../../component/appbar_common.dart';
 import '../../component/client_listile.dart';
 import '../../component/client_textfield.dart';
@@ -129,8 +126,9 @@ class _ClientsScreenState extends State<ClientsScreen> {
                           showModalBottomSheet(
                             context: context,
                             builder: (context) => SizedBox(
-                              height: 50,
-                              child: Text("Please Fill the fields"),
+                              height: 100,
+                              width: double.infinity,
+                              child: Center(child: Text("Please Fill the fields")),
                             ),
                           );
 
@@ -178,10 +176,12 @@ class _ClientsScreenState extends State<ClientsScreen> {
 
           final clients = snapshot.data!.docs;
 
+          final clientCount = context.read<Clientcount>();
+
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (!mounted) return;
 
-            context.read<Clientcount>().setClient(clients.length);
+            clientCount.setClient(clients.length);
           });
 
           if (clients.isEmpty) {
@@ -222,10 +222,10 @@ class _ClientsScreenState extends State<ClientsScreen> {
               }
 
               return ClientListile(
-                txt: client['name'] ?? '',
-                email: client['email'] ?? '',
-                phone: client['phone'] ?? '',
-                notes: client['notes'] ?? '',
+                txt: client['name'],
+                email: client['email'],
+                phone: client['phone']?? "Not Provided",
+                notes: client['notes']?? "No Notes",
                 onpre: delet,
               );
 

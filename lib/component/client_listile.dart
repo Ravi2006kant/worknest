@@ -202,7 +202,6 @@
 // }
 
 import 'package:flutter/material.dart';
-import 'package:popover/popover.dart';
 
 class ClientListile extends StatelessWidget {
   const ClientListile({
@@ -290,168 +289,206 @@ class ClientListile extends StatelessWidget {
                     'Notes',
                     notes.isEmpty ? 'No notes' : notes,
                   ),
+
+                  _detailBtn(context),
                 ],
               ),
             );
           },
         );
       },
-
-    trailing: Builder(
-        builder: (context) {
-      return InkWell(
-        onTap: () {
-          showPopover(
-            context: context,
-            bodyBuilder: (ctx) {
-              return Container(
-                color: Colors.blue.shade100.withAlpha(100),
-                height: 50,
-                width: 100,
-                child: Row(
-                  children: [
-                    IconButton(
-                      onPressed: () async {
-                        final confirm = await showDialog<bool>(
-                          context: context,
-                          builder: (dialogContext) {
-                            return AlertDialog(
-
-                              actions: [
- Container(
-                                    padding: EdgeInsetsGeometry.symmetric(
-                                      horizontal: 10,
-                                      vertical: 15,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: Colors.red,
-                                      borderRadius: BorderRadius.circular(25),
-                                    ),
-                                    child: Text(
-                                      "Delete",
-                                      style: TextStyle(
-                                        color: Colors.white,
-                                        fontWeight: .bold,
-                                      ),
-                                    ),
-                                  ),
-
-                              ],
-                            );
-                          },
-                        );
-
-                        if (confirm == true) {
-                          try {
-                            await onpre();
-
-                            if (context.mounted) {
-                              Navigator.pop(context);
-                            }
-                          } catch (e) {
-                            if (context.mounted) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text('Failed to delete client'),
-                                ),
-                              );
-                            }
-                          }
-                        }
-                      },
-                      icon: Icon(Icons.edit),
-                    ),
-                    IconButton(
-                      onPressed: () async {
-                        showDialog(
-                          barrierColor: Colors.black.withAlpha(150),
-                          context: context,
-                          builder: (context) {
-                            return AlertDialog(
-                              title: Text(
-                                "Delete Client",
-                                style: TextStyle(fontWeight: .bold),
-                              ),
-                              content: Text(
-                                "Are you sure you want to delete this item? This action cannot be undone.",
-                              ),
-                              actions: [
-                                TextButton(
-                                  onPressed: () {
-                                    Navigator.pop(ctx);
-                                    Navigator.pop(context);
-                                  },
-                                  child: Text(
-                                    "Cancel",
-                                    style: TextStyle(
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .onSurface,
-                                    ),
-                                  ),
-                                ),
-
-
-
-
-
-
-                                ElevatedButton(
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: Colors.red,
-                                  ),
-                                  onPressed: () async {
-                                    try {
-                                      await onpre();
-
-                                      if (!context.mounted) return;
-
-                                      Navigator.pop(context); // Close dialog
-                                      Navigator.pop(ctx);     // Close popover
-                                    } catch (e) {
-                                      if (context.mounted) {
-                                        ScaffoldMessenger.of(context).showSnackBar(
-                                          SnackBar(content: Text('Failed to delete client: $e')),
-                                        );
-                                      }
-                                    }
-                                  },
-                                  child: Text(
-                                    "Delete",
-                                    style: TextStyle(
-                                      color: Colors.white,
-                                      fontWeight: .bold,
-                                    ),
-                                  ),
-                                ),
-
-
-
-
-
-
-
-
-                              ],
-                            );
-
-                          },
-                        );
-                      },
-                      icon: Icon(Icons.delete, color: Colors.red.shade500),
-                    ),
-                  ],
-                ),
-              );
-            },
-          );
-
-        },
-        child: Icon(Icons.more_vert_rounded),
-      );
-    },
-    ),
     );
+  }
+
+  Widget _detailBtn(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: ElevatedButton(
+            style: ButtonStyle(
+              backgroundColor: WidgetStatePropertyAll(Colors.blue.shade50),
+            ),
+
+            onPressed: () {
+              final nameController = TextEditingController(text: txt);
+              final emailController = TextEditingController(text: email);
+              final phoneController = TextEditingController(
+                text: phone == 'Not Provided' ? '' : phone,
+              );
+              final notesController = TextEditingController(
+                text: notes == 'Not Provided' ? '' : notes,
+              );
+
+              showModalBottomSheet(
+                context: context,
+                isScrollControlled: true,
+                builder: (context) {
+                  return Padding(
+                    padding: EdgeInsets.only(
+                      left: 16,
+                      right: 16,
+                      top: 20,
+                      bottom: MediaQuery.of(context).viewInsets.bottom + 20,
+                    ),
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Text(
+                            "Edit Details",
+                            style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+
+                          const SizedBox(height: 20),
+
+                          TextFormField(
+                            controller: nameController,
+                            decoration: const InputDecoration(
+                              labelText: "Client Name",
+                              border: OutlineInputBorder(),
+                            ),
+                          ),
+
+                          const SizedBox(height: 12),
+
+                          TextFormField(
+                            controller: emailController,
+                            decoration: const InputDecoration(
+                              labelText: "Email Address",
+                              border: OutlineInputBorder(),
+                            ),
+                          ),
+
+                          const SizedBox(height: 12),
+
+                          TextFormField(
+                            controller: phoneController,
+                            decoration: const InputDecoration(
+                              labelText: "Phone Number",
+                              hintText: "Optional",
+                              border: OutlineInputBorder(),
+                            ),
+                          ),
+
+                          const SizedBox(height: 12),
+
+                          TextFormField(
+                            controller: notesController,
+
+                            decoration: const InputDecoration(
+                              labelText: "Notes",
+                              hintText: "Optional",
+                              border: OutlineInputBorder(),
+                            ),
+                          ),
+
+                          const SizedBox(height: 20),
+
+                          SizedBox(
+                            width: double.infinity,
+                            child: ElevatedButton(
+                              onPressed: () {
+                                // Update Firestore here
+                                Navigator.pop(context);
+                              },
+                              child: const Text("Save Changes"),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ).whenComplete(() {
+                nameController.dispose();
+                emailController.dispose();
+                phoneController.dispose();
+                notesController.dispose();
+              });
+            },
+
+            child: const Text(
+              "Edit",
+              style: TextStyle(fontWeight: .bold, color: Colors.blue),
+            ),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: ElevatedButton(
+            onPressed: () {
+              _detelete(context);
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.red,
+              foregroundColor: Colors.white,
+            ),
+            child: const Text("Delete"),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _detelete(BuildContext context) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      barrierColor: Colors.black.withAlpha(150),
+      builder: (ctx) {
+        return AlertDialog(
+          title: const Text(
+            "Delete Client",
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
+          content: const Text(
+            "Are you sure you want to delete this client? "
+            "This action cannot be undone.",
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text("Cancel"),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.red,
+                foregroundColor: Colors.white,
+              ),
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text("Delete"),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirm != true) return;
+
+    try {
+      await onpre();
+
+      if (!context.mounted) return;
+
+      final messenger = ScaffoldMessenger.of(context);
+
+      Navigator.pop(context);
+
+      messenger.showSnackBar(
+        const SnackBar(content: Text("Client deleted successfully")),
+      );
+    } catch (e) {
+      if (!context.mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Failed to delete client"),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
   }
 
   Widget _detail(IconData icon, String title, String value) {
@@ -487,9 +524,3 @@ class ClientListile extends StatelessWidget {
     );
   }
 }
-
-
-
-
-
-
