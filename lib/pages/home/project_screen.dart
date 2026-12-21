@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:worknest/component/client_listile.dart';
 import 'package:worknest/component/invoice_card.dart';
 
@@ -9,6 +10,8 @@ import '../../component/appbar_common.dart';
 import '../../component/btn.dart';
 import '../../component/client_textfield.dart';
 import '../../component/loading.dart';
+import '../../model/import.dart';
+import '../../providers/projectcount.dart';
 
 class ProjectScreen extends StatefulWidget {
   const ProjectScreen({super.key});
@@ -72,6 +75,34 @@ class _ProjectScreenState extends State<ProjectScreen> {
         );
       },
     );
+  }
+
+  Future<void> deleteProject(String projectId) async {
+    final uid = FirebaseAuth.instance.currentUser!.uid;
+
+    try {
+      await FirebaseFirestore.instance
+          .collection('users')
+          .doc(uid)
+          .collection('projects')
+          .doc(projectId)
+          .delete();
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Project deleted successfully'),
+          duration: Duration(milliseconds: 2000),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Failed to delete project: $e')));
+    }
   }
 
   ProjectStatus selectedStatus = ProjectStatus.notStarted;
@@ -290,7 +321,7 @@ class _ProjectScreenState extends State<ProjectScreen> {
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
-
+                            SizedBox(height: 20),
                             ClientTextfield(
                               txt: "Project Title",
                               ic: 1,
@@ -369,7 +400,7 @@ class _ProjectScreenState extends State<ProjectScreen> {
                               child: const Text(
                                 "Cancel",
                                 style: TextStyle(
-                                  color: Colors.black,
+                                  color: Colors.grey,
                                   fontWeight: FontWeight.bold,
                                   fontSize: 17,
                                 ),
@@ -403,52 +434,65 @@ class _ProjectScreenState extends State<ProjectScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(
-                    Icons.folder_open_rounded,
-                    size: 65,
-                    color: Colors.grey,
-                  ),
+                  Icon(Icons.folder_open_rounded, size: 65, color: Colors.grey),
                   SizedBox(height: 12),
                   Text(
                     "No Projects Yet",
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                   ),
                   SizedBox(height: 5),
                   Text(
                     "Add your first project to get started.",
-                    style: TextStyle(
-                      color: Colors.grey,
-                      fontSize: 14,
-                    ),
+                    style: TextStyle(color: Colors.grey, fontSize: 14),
                   ),
                 ],
               ),
             );
           }
+          final projects = snapshot.data!.docs;
+
+          final projectCount = context.read<Projectcount>();
+
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (!mounted) return;
+            projectCount.setProject(projects.length);
+          });
           return ListView.builder(
             itemCount: clients.length,
-
             itemBuilder: (BuildContext context, int index) {
-              final client = clients[index].data();
+              final doc = clients[index];
+              final client = doc.data();
 
-              // final Timestamp timestamp = client['start_date'];
-              // final DateTime date = timestamp.toDate();
-              //
-              // final String formattedDate = client['start_date'] != null
-              //     ? formatDate((client['start_date'] as Timestamp).toDate())
-              //     : 'No date';
-              final data = snapshot.data!.docs;
+              final Timestamp? endTimestamp = client['end_date'];
 
-              final date = (data[index]['end_date'] as Timestamp).toDate();
-              return InvoiceCard(
+              final date = endTimestamp?.toDate() ?? DateTime.now();
 
-                txt: client['title'],
-                status: client['status'],
-                clientname: client['client_name'], screen: true, date:date,
+              return Slidable(
+                key: ValueKey(doc.id),
 
+                endActionPane: ActionPane(
+                  motion: const ScrollMotion(),
+                  children: [
+                    SlidableAction(
+                      onPressed: (context) async {
+                        await deleteProject(doc.id);
+                      },
+                      backgroundColor: const Color(0xFFFE4A49),
+                      foregroundColor: Colors.white,
+                      icon: Icons.delete,
+                      label: 'Delete',
+                      borderRadius: BorderRadius.circular(15),
+                    ),
+                  ],
+                ),
+
+                child: InvoiceCard(
+                  txt: client['title'] ?? '',
+                  status: client['status'] ?? '',
+                  clientname: client['client_name'] ?? '',
+                  screen: true,
+                  date: date,
+                ),
               );
             },
           );

@@ -210,9 +210,9 @@ class ClientListile extends StatelessWidget {
     required this.email,
     required this.phone,
     required this.notes,
-    required this.onpre,
+    required this.onpre,required this.onUpdate,
   });
-
+  final Future<void> Function(Map<String, dynamic>) onUpdate;
   final String txt;
   final String email;
   final String phone;
@@ -221,6 +221,7 @@ class ClientListile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final pageContext = context;
     return ListTile(
       leading: const CircleAvatar(child: Icon(Icons.person)),
 
@@ -290,7 +291,7 @@ class ClientListile extends StatelessWidget {
                     notes.isEmpty ? 'No notes' : notes,
                   ),
 
-                  _detailBtn(context),
+                  _detailBtn(context, pageContext),
                 ],
               ),
             );
@@ -300,15 +301,11 @@ class ClientListile extends StatelessWidget {
     );
   }
 
-  Widget _detailBtn(BuildContext context) {
+  Widget _detailBtn(BuildContext sheetContext, BuildContext pageContext) {
     return Row(
       children: [
         Expanded(
           child: ElevatedButton(
-            style: ButtonStyle(
-              backgroundColor: WidgetStatePropertyAll(Colors.blue.shade50),
-            ),
-
             onPressed: () {
               final nameController = TextEditingController(text: txt);
               final emailController = TextEditingController(text: email);
@@ -316,122 +313,159 @@ class ClientListile extends StatelessWidget {
                 text: phone == 'Not Provided' ? '' : phone,
               );
               final notesController = TextEditingController(
-                text: notes == 'Not Provided' ? '' : notes,
+                text: notes == 'No Notes' ? '' : notes,
               );
 
-              showModalBottomSheet(
-                context: context,
-                isScrollControlled: true,
-                builder: (context) {
-                  return Padding(
-                    padding: EdgeInsets.only(
-                      left: 16,
-                      right: 16,
-                      top: 20,
-                      bottom: MediaQuery.of(context).viewInsets.bottom + 20,
-                    ),
-                    child: SingleChildScrollView(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Text(
-                            "Edit Details",
-                            style: TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
+              // Close the details sheet first.
+              Navigator.pop(sheetContext);
 
-                          const SizedBox(height: 20),
+              // Open the edit sheet after the first sheet closes.
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (!pageContext.mounted) return;
 
-                          TextFormField(
-                            controller: nameController,
-                            decoration: const InputDecoration(
-                              labelText: "Client Name",
-                              border: OutlineInputBorder(),
-                            ),
-                          ),
-
-                          const SizedBox(height: 12),
-
-                          TextFormField(
-                            controller: emailController,
-                            decoration: const InputDecoration(
-                              labelText: "Email Address",
-                              border: OutlineInputBorder(),
-                            ),
-                          ),
-
-                          const SizedBox(height: 12),
-
-                          TextFormField(
-                            controller: phoneController,
-                            decoration: const InputDecoration(
-                              labelText: "Phone Number",
-                              hintText: "Optional",
-                              border: OutlineInputBorder(),
-                            ),
-                          ),
-
-                          const SizedBox(height: 12),
-
-                          TextFormField(
-                            controller: notesController,
-
-                            decoration: const InputDecoration(
-                              labelText: "Notes",
-                              hintText: "Optional",
-                              border: OutlineInputBorder(),
-                            ),
-                          ),
-
-                          const SizedBox(height: 20),
-
-                          SizedBox(
-                            width: double.infinity,
-                            child: ElevatedButton(
-                              onPressed: () {
-                                // Update Firestore here
-                                Navigator.pop(context);
-                              },
-                              child: const Text("Save Changes"),
-                            ),
-                          ),
-                        ],
+                showModalBottomSheet(
+                  context: pageContext,
+                  isScrollControlled: true,
+                  builder: (editContext) {
+                    return Padding(
+                      padding: EdgeInsets.only(
+                        left: 16,
+                        right: 16,
+                        top: 20,
+                        bottom:
+                        MediaQuery.of(editContext).viewInsets.bottom + 20,
                       ),
-                    ),
-                  );
-                },
-              ).whenComplete(() {
-                nameController.dispose();
-                emailController.dispose();
-                phoneController.dispose();
-                notesController.dispose();
+                      child: SingleChildScrollView(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Text(
+                              'Edit Details',
+                              style: TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const SizedBox(height: 20),
+
+                            TextFormField(
+                              controller: nameController,
+                              decoration: const InputDecoration(
+                                labelText: 'Client Name',
+                                border: OutlineInputBorder(),
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+
+                            TextFormField(
+                              controller: emailController,
+                              decoration: const InputDecoration(
+                                labelText: 'Email Address',
+                                border: OutlineInputBorder(),
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+
+                            TextFormField(
+                              controller: phoneController,
+                              decoration: const InputDecoration(
+                                labelText: 'Phone Number',
+                                border: OutlineInputBorder(),
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+
+                            TextFormField(
+                              controller: notesController,
+                              decoration: const InputDecoration(
+                                labelText: 'Notes',
+                                border: OutlineInputBorder(),
+                              ),
+                            ),
+                            const SizedBox(height: 20),
+
+                            SizedBox(
+                              width: double.infinity,
+                              child: ElevatedButton(
+                                onPressed: () async {
+                                  if (nameController.text.trim().isEmpty ||
+                                      emailController.text.trim().isEmpty) {
+                                    ScaffoldMessenger.of(editContext)
+                                        .showSnackBar(
+                                      const SnackBar(
+                                        content: Text(
+                                          'Name and email are required.',
+                                        ),
+                                      ),
+                                    );
+                                    return;
+                                  }
+
+                                  try {
+                                    await onUpdate({
+                                      'name': nameController.text.trim(),
+                                      'email': emailController.text.trim(),
+                                      'phone': phoneController.text.trim(),
+                                      'notes': notesController.text.trim(),
+                                    });
+
+                                    if (!editContext.mounted) return;
+
+                                    Navigator.pop(editContext);
+
+                                    ScaffoldMessenger.of(pageContext)
+                                        .showSnackBar(
+                                      const SnackBar(
+                                        content: Text(
+                                          'Client updated successfully.',
+                                        ),
+                                      ),
+                                    );
+                                  } catch (e) {
+                                    if (!editContext.mounted) return;
+
+                                    ScaffoldMessenger.of(editContext)
+                                        .showSnackBar(
+                                      SnackBar(
+                                        content: Text('Update failed: $e'),
+                                      ),
+                                    );
+                                  }
+                                },
+                                child: const Text('Save Changes'),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ).whenComplete(() {
+                  nameController.dispose();
+                  emailController.dispose();
+                  phoneController.dispose();
+                  notesController.dispose();
+                });
               });
             },
-
-            child: const Text(
-              "Edit",
-              style: TextStyle(fontWeight: .bold, color: Colors.blue),
-            ),
+            child: const Text('Edit'),
           ),
         ),
         const SizedBox(width: 10),
         Expanded(
           child: ElevatedButton(
-            onPressed: () {
-              _detelete(context);
-            },
+            onPressed: () => _detelete(sheetContext),
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.red,
               foregroundColor: Colors.white,
             ),
-            child: const Text("Delete"),
+            child: const Text('Delete'),
           ),
         ),
       ],
     );
   }
+
 
   Future<void> _detelete(BuildContext context) async {
     final confirm = await showDialog<bool>(

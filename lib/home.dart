@@ -28,7 +28,7 @@ class _HomeState extends State<Home> {
         selectedLabelStyle: TextStyle(fontWeight: .bold),
         currentIndex: _selectedScreen,
         unselectedItemColor: Colors.grey ,
-       backgroundColor: Colors.green,
+
         onTap: (value) {
           setState(() {
             _selectedScreen = value;

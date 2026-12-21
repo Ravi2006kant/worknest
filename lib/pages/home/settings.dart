@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../providers/themeprovider.dart';
 import '../auth/login_screen.dart';
 
@@ -11,15 +12,30 @@ class Settings extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(elevation: 0,title: Text("Settings",style: TextStyle(fontWeight: .bold,fontSize: 25),),),
+      appBar: AppBar(
+        elevation: 0,
+        title: Text(
+          "Settings",
+          style: TextStyle(fontWeight: .bold, fontSize: 25),
+        ),
+      ),
       body: Column(
-        mainAxisAlignment: .spaceEvenly,
+        mainAxisAlignment: .spaceBetween,
         children: [
           // ClientListile(txt: "John Wick",),
-          ListTile(leading: CircleAvatar(),title:Text(FirebaseAuth.instance.currentUser!.email.toString()) ,),
+          // Container(
+          //   color: Colors.grey,
+          //   child: ListTile(
+          //     leading: CircleAvatar(child: Icon(Icons.email,color: Colors.white,),),
+          //     title: Text(FirebaseAuth.instance.currentUser!.email.toString()),
+          //   ),
+          // ),
           Center(
             child: ListTile(
-              leading: Text("Dark Mode",style: TextStyle(fontWeight: .bold,fontSize: 17),),
+              leading: Text(
+                "Dark Mode",
+                style: TextStyle(fontWeight: .bold, fontSize: 17),
+              ),
               trailing: CupertinoSwitch(
                 value: context.watch<Themeprovider>().isDarkMode,
                 onChanged: (value) {
@@ -28,19 +44,27 @@ class Settings extends StatelessWidget {
               ),
             ),
           ),
-          ElevatedButton(
-            style: ButtonStyle(
-              backgroundColor: WidgetStatePropertyAll(Colors.red),
-            ),
-            onPressed: () {
-              FirebaseAuth.instance.signOut();
-              Navigator.push(context, MaterialPageRoute(builder: (context){
-                return LoginScreen();
-              }));
-            },
-            child: Text(
-              "Log Out",
-              style: TextStyle(color: Colors.white, fontWeight: .bold),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 20),
+            child: ElevatedButton(
+              style: ButtonStyle(
+                backgroundColor: WidgetStatePropertyAll(Colors.red),
+              ),
+              onPressed: () {
+                FirebaseAuth.instance.signOut();
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) {
+                      return LoginScreen();
+                    },
+                  ),
+                );
+              },
+              child: Text(
+                "Log Out",
+                style: TextStyle(color: Colors.white, fontWeight: .bold),
+              ),
             ),
           ),
         ],

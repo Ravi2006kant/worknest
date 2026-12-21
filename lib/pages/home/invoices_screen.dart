@@ -2,7 +2,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
-
+import 'package:provider/provider.dart';
+import 'package:worknest/providers/invoicecount.dart';
 import '../../component/appbar_common.dart';
 import '../../component/btn.dart';
 import '../../component/client_textfield.dart';
@@ -522,7 +523,7 @@ showdia('Error loading projects: $e', context);
                               child: const Text(
                                 'Cancel',
                                 style: TextStyle(
-                                  color: Colors.black,
+                                  color: Colors.grey,
                                   fontWeight: FontWeight.bold,
                                   fontSize: 17,
                                 ),
@@ -552,6 +553,13 @@ showdia('Error loading projects: $e', context);
           }
           print(snapshot);
           final invoice = snapshot.data!.docs;
+
+          final invoiceCount = context.read<Invoicecount>();
+
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (!mounted) return;
+            invoiceCount.setInvoice(invoice.length);
+          });
           if (invoice.isEmpty) {
             return Center(
               child: Column(
