@@ -64,7 +64,7 @@ class _DashboardState extends State<Dashboard> {
   void addClientSheet() {
     showModalBottomSheet(
       context: context,
-      isScrollControlled: true,
+
       builder: (context) {
         return Addclient(
           name: nam,

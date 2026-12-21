@@ -15,7 +15,7 @@ class SplashScreen extends StatefulWidget {
 class _SplashScreenState extends State<SplashScreen> {
   void checkAuthStatus() {
     final user = FirebaseAuth.instance.currentUser;
-print(user);
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
 

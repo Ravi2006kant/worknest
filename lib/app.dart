@@ -22,7 +22,7 @@ class App extends StatelessWidget {
       ],
       debugShowCheckedModeBanner: false,
       theme: context.watch<Themeprovider>().themeData,
-      home: Home(),
+      home: LoginScreen(),
     );
   }
 }
